@@ -1,0 +1,856 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Cuestionario de Estudio: Gerencia de Proyectos</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://polyfill.io/v3/polyfill.min.js?features=es6"></script>
+    <script id="MathJax-script" async src="https://cdn.jsdelivr.net/npm/mathjax@3/es5/tex-mml-chtml.js"></script>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&display=swap');
+        
+        :root {
+            --bg-main: #0D1117;
+            --bg-container: #161B22;
+            --bg-option: #21262D;
+            --bg-analysis: #0D1117;
+            --border-color: #30363D;
+            --text-primary: #C9D1D9;
+            --text-secondary: #8b949e;
+            --accent-primary: #22d3ee;
+            --accent-secondary: #0ea5e9;
+            --correct-bg: #1a3c30;
+            --correct-border: #2e8555;
+            --correct-text: #3cc37b;
+            --incorrect-bg: #4d252f;
+            --incorrect-border: #a43a4f;
+            --incorrect-text: #f47087;
+        }
+
+        body.girly-theme {
+            --bg-main: #FFF0F5;
+            --bg-container: #FFFFFF;
+            --bg-option: #FCE7F3;
+            --bg-analysis: #FFF0F5;
+            --border-color: #FBCFE8;
+            --text-primary: #831843;
+            --text-secondary: #9d174d;
+            --accent-primary: #ec4899;
+            --accent-secondary: #db2777;
+            --correct-bg: #dcfce7;
+            --correct-border: #4ade80;
+            --correct-text: #166534;
+            --incorrect-bg: #fee2e2;
+            --incorrect-border: #f87171;
+            --incorrect-text: #991b1b;
+        }
+
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: var(--bg-main);
+            color: var(--text-primary);
+            transition: background-color 0.3s, color 0.3s;
+        }
+        .mesh-gradient {
+            position: fixed;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: -1;
+            background: radial-gradient(ellipse at 70% 20%, #161B22, transparent),
+                        radial-gradient(ellipse at 30% 80%, #0d1b2a, transparent),
+                        radial-gradient(ellipse at 90% 90%, #1c2e4a, transparent);
+            background-size: 300% 300%;
+            animation: gradient-animation 15s ease infinite;
+            transition: background 0.5s ease;
+        }
+
+        body.girly-theme .mesh-gradient {
+             background: radial-gradient(ellipse at 70% 20%, #fbcfe8, transparent),
+                         radial-gradient(ellipse at 30% 80%, #f9a8d4, transparent),
+                         radial-gradient(ellipse at 90% 90%, #f472b6, transparent);
+             animation-duration: 20s;
+        }
+
+        @keyframes gradient-animation {
+            0% { background-position: 0% 50%; }
+            50% { background-position: 100% 50%; }
+            100% { background-position: 0% 50%; }
+        }
+        .quiz-container {
+            background-color: var(--bg-container);
+            border: 1px solid var(--border-color);
+            border-radius: 12px;
+            box-shadow: 0 8px 30px rgba(0, 0, 0, 0.2);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        .option-btn {
+            background-color: var(--bg-option);
+            border: 1px solid var(--border-color);
+            color: var(--text-primary);
+            transition: all 0.3s ease;
+        }
+        .option-btn:hover:not(:disabled) {
+            border-color: var(--accent-primary);
+            color: var(--accent-primary);
+            transform: translateY(-2px);
+        }
+        .option-btn.correct {
+            background-color: var(--correct-bg);
+            border-color: var(--correct-border);
+            color: var(--correct-text);
+            font-weight: 600;
+        }
+        .option-btn.incorrect {
+            background-color: var(--incorrect-bg);
+            border-color: var(--incorrect-border);
+            color: var(--incorrect-text);
+            font-weight: 600;
+        }
+        .option-btn:disabled {
+            cursor: not-allowed;
+            opacity: 0.7;
+        }
+        #analysis-panel {
+            background-color: var(--bg-analysis);
+            border: 1px solid var(--border-color);
+            transition: background-color 0.3s, border-color 0.3s;
+        }
+        .progress-bar-outer {
+             background-color: var(--bg-option);
+        }
+        .progress-bar-inner {
+            background: linear-gradient(90deg, var(--accent-primary), var(--accent-secondary));
+        }
+        .theme-toggle-button {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            z-index: 1000;
+            background-color: var(--bg-container);
+            color: var(--text-primary);
+            border: 1px solid var(--border-color);
+        }
+        .main-title {
+            color: var(--accent-primary);
+        }
+        .main-text {
+            color: var(--text-secondary);
+        }
+        .main-button {
+            background-color: var(--accent-primary);
+            color: white;
+        }
+        body.girly-theme .main-button {
+             color: var(--text-primary);
+        }
+        .main-button:hover {
+            background-color: var(--accent-secondary);
+        }
+    </style>
+</head>
+<body class="min-h-screen flex items-center justify-center p-4">
+    <div class="mesh-gradient"></div>
+
+    <div id="quiz-app" class="w-full max-w-4xl">
+        <div id="start-screen" class="text-center">
+            <h1 class="text-4xl md:text-5xl font-bold mb-4 main-title">Cuestionario de Gerencia de Proyectos</h1>
+            <p class="text-lg mb-8 main-text">Pon a prueba tus conocimientos. Se seleccionarán 20 de 40 preguntas al azar.</p>
+            <button id="start-btn" class="main-button font-bold py-3 px-8 rounded-lg text-lg transition-transform transform hover:scale-105">
+                Iniciar Cuestionario
+            </button>
+        </div>
+
+        <div id="quiz-screen" class="hidden">
+            <div class="quiz-container p-6 md:p-8">
+                <div class="flex justify-between items-center mb-6">
+                    <div class="text-lg font-semibold">Pregunta <span id="question-number"></span> de 20</div>
+                    <div class="text-lg font-bold">Puntaje: <span id="score">0</span></div>
+                </div>
+                <div class="w-full progress-bar-outer rounded-full h-2.5 mb-6">
+                    <div id="progress-bar" class="progress-bar-inner h-2.5 rounded-full" style="width: 0%"></div>
+                </div>
+                <div id="question-container" class="mb-6">
+                    <h2 id="question-text" class="text-2xl font-semibold mb-4"></h2>
+                    <div id="question-image" class="my-4 flex justify-center"></div>
+                </div>
+                <div id="options-container" class="grid grid-cols-1 md:grid-cols-2 gap-4">
+                </div>
+                <div id="analysis-panel" class="mt-6 p-5 rounded-lg hidden">
+                    <h3 class="text-xl font-bold mb-3 main-title">Análisis de la Respuesta</h3>
+                    <p id="analysis-text"></p>
+                </div>
+                <div class="mt-8 text-right">
+                    <button id="next-btn" class="main-button font-bold py-2 px-6 rounded-lg hidden">
+                        Siguiente
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <div id="end-screen" class="text-center hidden">
+             <div class="quiz-container p-6 md:p-8">
+                <h2 class="text-4xl font-bold mb-4 main-title">Cuestionario Finalizado</h2>
+                <p class="text-2xl mb-2">Tu puntaje final es:</p>
+                <p class="text-6xl font-extrabold mb-6" style="color: var(--accent-primary);"><span id="final-score"></span> / 20</p>
+                <p id="end-message" class="text-lg mb-8 main-text"></p>
+                <button id="restart-btn" class="main-button font-bold py-3 px-8 rounded-lg text-lg transition-transform transform hover:scale-105">
+                    Intentar de Nuevo
+                </button>
+            </div>
+        </div>
+    </div>
+    
+    <button id="theme-toggle" class="theme-toggle-button p-3 rounded-lg shadow-lg flex items-center space-x-2 transition-transform transform hover:scale-105">
+        <svg id="sun-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-sun hidden"><circle cx="12" cy="12" r="5"></circle><line x1="12" y1="1" x2="12" y2="3"></line><line x1="12" y1="21" x2="12" y2="23"></line><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"></line><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"></line><line x1="1" y1="12" x2="3" y2="12"></line><line x1="21" y1="12" x2="23" y2="12"></line><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"></line><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"></line></svg>
+        <svg id="moon-icon" xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" class="feather feather-moon"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path></svg>
+        <span class="font-medium text-sm pr-1">Tema</span>
+    </button>
+    
+    <script>
+        const questionBank = [
+            {
+                question: "¿Cuál es el propósito principal del proceso 'Desarrollo del Acta de Constitución del Proyecto'?",
+                options: [
+                    "Definir, preparar e integrar todos los planes subsidiarios.",
+                    "Autorizar formalmente la existencia de un proyecto y conferir al director del proyecto la autoridad para aplicar recursos.",
+                    "Ejecutar el trabajo definido en el plan de gestión del proyecto.",
+                    "Monitorear, seguir y regular el progreso para cumplir los objetivos de desempeño."
+                ],
+                answer: "Autorizar formalmente la existencia de un proyecto y conferir al director del proyecto la autoridad para aplicar recursos.",
+                analysis: "El Acta de Constitución (Project Charter) es el documento que formalmente da inicio al proyecto. Es emitido por el patrocinador y no solo autoriza el proyecto, sino que también nombra al Director del Proyecto y le asigna la autoridad necesaria para comenzar a asignar recursos a las actividades del proyecto."
+            },
+            {
+                question: "En la Gestión de la Integración, ¿qué proceso es responsable de consolidar todos los planes subsidiarios en un único plan coherente?",
+                options: [
+                    "Desarrollar el Acta de Constitución",
+                    "Dirigir y Gestionar el Trabajo del Proyecto",
+                    "Desarrollar el Plan para la Dirección del Proyecto",
+                    "Realizar el Control Integrado de Cambios"
+                ],
+                answer: "Desarrollar el Plan para la Dirección del Proyecto",
+                analysis: "El proceso 'Desarrollar el Plan para la Dirección del Proyecto' es fundamental en la Gestión de la Integración. Su objetivo es crear un documento integral que define cómo se ejecutará, monitoreará, controlará y cerrará el proyecto. Este plan integra y consolida todos los planes de gestión de las demás áreas de conocimiento."
+            },
+            {
+                question: "Según la Guía del PMBOK, ¿qué es la 'corrupción del alcance' (Scope Creep)?",
+                options: [
+                    "La aceptación formal del alcance por parte del cliente.",
+                    "La descomposición jerárquica del alcance total del trabajo.",
+                    "Cambios no controlados en el alcance del proyecto.",
+                    "El proceso de monitorear el estado del alcance del producto y del proyecto."
+                ],
+                answer: "Cambios no controlados en el alcance del proyecto.",
+                analysis: "La corrupción del alcance o 'Scope Creep' se refiere a la expansión o cambios incontrolados y no autorizados en el alcance de un proyecto sin los ajustes correspondientes en tiempo, costo y recursos. Es uno de los riesgos más comunes y debe gestionarse a través de un sólido proceso de control de cambios."
+            },
+            {
+                question: "¿Cuál es la salida principal del proceso 'Crear la EDT/WBS'?",
+                options: [
+                    "El enunciado del alcance del proyecto.",
+                    "Una lista de hitos.",
+                    "La línea base del alcance.",
+                    "Solicitudes de cambio."
+                ],
+                answer: "La línea base del alcance.",
+                analysis: "La creación de la Estructura de Desglose del Trabajo (EDT/WBS) da como resultado la línea base del alcance. Esta línea base está compuesta por el enunciado del alcance del proyecto, la propia EDT y su diccionario asociado. Sirve como punto de referencia para medir el desempeño y gestionar los cambios en el alcance."
+            },
+            {
+                question: "En el método de la ruta crítica (CPM), ¿qué representa la holgura total (Total Float)?",
+                options: [
+                    "El tiempo que una actividad puede retrasarse sin afectar la fecha de finalización del proyecto.",
+                    "El tiempo que una actividad puede retrasarse sin afectar el inicio de la siguiente actividad.",
+                    "La duración total de la ruta más larga del proyecto.",
+                    "La cantidad de recursos adicionales necesarios para acortar una actividad."
+                ],
+                answer: "El tiempo que una actividad puede retrasarse sin afectar la fecha de finalización del proyecto.",
+                analysis: "La holgura total es un concepto clave en la gestión del cronograma. Representa la flexibilidad que tiene una actividad. Las actividades en la ruta crítica tienen una holgura total de cero, lo que significa que cualquier retraso en ellas impactará directamente en la fecha final del proyecto."
+            },
+            {
+                question: "Un proyecto tiene un SPI (Índice de Desempeño del Cronograma) de 0.85 y un CPI (Índice de Desempeño del Costo) de 1.1. ¿Cuál es el estado del proyecto?",
+                options: [
+                    "Adelantado en el cronograma y por encima del presupuesto.",
+                    "Atrasado en el cronograma y por debajo del presupuesto.",
+                    "Adelantado en el cronograma y por debajo del presupuesto.",
+                    "Atrasado en el cronograma y por encima del presupuesto."
+                ],
+                answer: "Atrasado en el cronograma y por debajo del presupuesto.",
+                analysis: "Un SPI menor que 1 indica que el proyecto está atrasado con respecto a lo planificado. Un CPI mayor que 1 indica que el proyecto está gastando menos de lo presupuestado para el trabajo realizado (eficiencia de costos). Por lo tanto, el proyecto está atrasado pero con un buen rendimiento de costos (por debajo del presupuesto)."
+            },
+            {
+                question: "En la Gestión de la Calidad, ¿qué herramienta se utiliza para identificar la causa raíz de un problema explorando sistemáticamente 'por qués' sucesivos?",
+                image: `<svg width="300" height="150" viewBox="0 0 420 210" xmlns="http://www.w3.org/2000/svg"><style>.label{font-family:Inter,sans-serif;font-size:14px;fill:var(--text-primary);}.line{stroke:var(--text-primary);stroke-width:1.5;}.arrow{fill:var(--text-primary);}</style><line x1="20" y1="105" x2="360" y2="105" class="line"/><polygon points="360,100 380,105 360,110" class="arrow"/><text x="385" y="109" class="label">Problema</text><line x1="80" y1="45" x2="120" y2="105" class="line"/><text x="70" y="35" class="label">Causa 1</text><line x1="80" y1="165" x2="120" y2="105" class="line"/><text x="70" y="180" class="label">Causa 2</text><line x1="180" y1="45" x2="220" y2="105" class="line"/><text x="170" y="35" class="label">Causa 3</text><line x1="180" y1="165" x2="220" y2="105" class="line"/><text x="170" y="180" class="label">Causa 4</text><line x1="280" y1="45" x2="320" y2="105" class="line"/><text x="270" y="35" class="label">Causa 5</text><line x1="280" y1="165" x2="320" y2="105" class="line"/><text x="270" y="180" class="label">Causa 6</text></svg>`,
+                options: [
+                    "Diagrama de Pareto",
+                    "Diagrama de Ishikawa (Espina de Pescado)",
+                    "Gráfico de Control",
+                    "Histograma"
+                ],
+                answer: "Diagrama de Ishikawa (Espina de Pescado)",
+                analysis: "El Diagrama de Ishikawa, también conocido como diagrama de causa y efecto o espina de pescado (como se muestra en la imagen), es una herramienta visual para identificar, explorar y mostrar gráficamente todas las posibles causas relacionadas con un problema o condición específica. A menudo se complementa con la técnica de los '5 Porqués' para profundizar en las causas raíz."
+            },
+            {
+                question: "¿Qué es un 'paquete de trabajo' en el contexto de una EDT/WBS?",
+                options: [
+                    "El nivel más alto de la EDT, que representa el proyecto completo.",
+                    "Un grupo de actividades relacionadas que se gestionan como una unidad.",
+                    "El nivel más bajo de la EDT, para el cual se pueden estimar el costo y la duración.",
+                    "Un entregable principal del proyecto."
+                ],
+                answer: "El nivel más bajo de la EDT, para el cual se pueden estimar el costo y la duración.",
+                analysis: "El paquete de trabajo es el elemento fundamental en la EDT. Representa el nivel de descomposición más bajo y es el punto en el que el trabajo puede ser asignado a un responsable, y donde se pueden estimar de manera fiable la duración y el costo. Las actividades del cronograma se derivan de los paquetes de trabajo."
+            },
+            {
+                question: "¿Qué técnica de compresión de cronograma implica realizar actividades en paralelo que originalmente estaban planificadas en secuencia?",
+                options: [
+                    "Crashing (Intensificación)",
+                    "Fast Tracking (Ejecución Rápida)",
+                    "Nivelación de Recursos",
+                    "Análisis de la Cadena Crítica"
+                ],
+                answer: "Fast Tracking (Ejecución Rápida)",
+                analysis: "Fast Tracking es una técnica que busca acortar la duración del proyecto superponiendo actividades. Por ejemplo, comenzar a pintar las paredes de una habitación antes de que el trabajo de electricidad esté completamente terminado. Esta técnica generalmente aumenta el riesgo del proyecto."
+            },
+            {
+                question: "¿Qué representa el 'Valor Ganado' (EV) en la Gestión del Valor Ganado (EVM)?",
+                options: [
+                    "El costo real del trabajo realizado hasta la fecha.",
+                    "El presupuesto total del proyecto.",
+                    "El valor del trabajo planificado para ser completado hasta la fecha.",
+                    "El valor del trabajo realmente completado hasta la fecha, expresado en términos de presupuesto."
+                ],
+                answer: "El valor del trabajo realmente completado hasta la fecha, expresado en términos de presupuesto.",
+                analysis: "El Valor Ganado (Earned Value) es una métrica central en EVM. Mide el progreso real del trabajo. Se calcula como el porcentaje de trabajo completado multiplicado por el presupuesto planificado para ese trabajo. Compara el trabajo 'ganado' con lo 'planificado' (PV) y lo 'gastado' (AC)."
+            },
+            {
+                question: "Un proyecto tiene un presupuesto total (BAC) de $100,000. A la fecha de corte, se ha gastado $60,000 (AC) y el valor ganado (EV) es de $40,000. ¿Cuál es la Estimación a la Conclusión (EAC) si se asume que el rendimiento de costos se mantendrá igual?",
+                options: [
+                    "$100,000",
+                    "$120,000",
+                    "$150,000",
+                    "$80,000"
+                ],
+                answer: "$150,000",
+                analysis: "La fórmula para la Estimación a la Conclusión (EAC) cuando el rendimiento de costos se mantiene es $EAC = \\frac{BAC}{CPI}$. Primero, calculamos el CPI: $CPI = \\frac{EV}{AC} = \\frac{\\$40,000}{\\$60,000} \\approx 0.667$. Luego, $EAC = \\frac{\\$100,000}{0.667} \\approx \\$150,000$. Esto indica que el proyecto tendrá un sobrecosto significativo."
+            },
+            {
+                question: "¿Cuál de las siguientes es una característica de un proyecto adaptativo (Ágil)?",
+                options: [
+                    "El alcance se define completamente al inicio del proyecto.",
+                    "Los cambios en el alcance son gestionados rigurosamente y se evitan.",
+                    "Se entregan incrementos de valor en ciclos cortos (iteraciones).",
+                    "El equipo del proyecto sigue un plan secuencial y detallado de principio a fin."
+                ],
+                answer: "Se entregan incrementos de valor en ciclos cortos (iteraciones).",
+                analysis: "Los enfoques adaptativos, como Scrum o Kanban, se caracterizan por su naturaleza iterativa e incremental. En lugar de un gran lanzamiento al final, el valor se entrega en pequeñas porciones funcionales a lo largo del proyecto, lo que permite una retroalimentación constante y una mayor capacidad de adaptación a los cambios."
+            },
+            {
+                question: "En la gestión de riesgos, ¿qué estrategia de respuesta a riesgos negativos implica eliminar la amenaza por completo?",
+                options: [
+                    "Mitigar",
+                    "Aceptar",
+                    "Transferir",
+                    "Evitar"
+                ],
+                answer: "Evitar",
+                analysis: "La estrategia de 'Evitar' busca eliminar la causa de la amenaza o cambiar el plan del proyecto para proteger los objetivos de su impacto. Por ejemplo, si un componente tecnológico es riesgoso, se puede 'evitar' el riesgo utilizando una tecnología diferente y más probada."
+            },
+            {
+                question: "La regla 80/20, que sugiere que el 80% de los problemas suelen provenir del 20% de las causas, está asociada con qué herramienta de calidad?",
+                options: [
+                    "Diagrama de Flujo",
+                    "Gráfico de Control",
+                    "Diagrama de Pareto",
+                    "Diagrama de Dispersión"
+                ],
+                answer: "Diagrama de Pareto",
+                analysis: "El Diagrama de Pareto es un tipo de gráfico de barras que ordena las causas de los problemas de mayor a menor frecuencia. Ayuda a los equipos a enfocar sus esfuerzos de mejora en las 'pocas causas vitales' que están generando la mayoría de los problemas, aplicando el principio de Pareto o regla 80/20."
+            },
+            {
+                question: "¿Cuál es la principal diferencia entre 'Validar el Alcance' y 'Controlar la Calidad'?",
+                options: [
+                    "Controlar Calidad lo hace el cliente y Validar Alcance el equipo del proyecto.",
+                    "Validar Alcance se enfoca en la aceptación de los entregables, mientras que Controlar Calidad se enfoca en la corrección de los mismos.",
+                    "No hay diferencia, son el mismo proceso.",
+                    "Validar Alcance es un proceso de planificación y Controlar Calidad es de ejecución."
+                ],
+                answer: "Validar Alcance se enfoca en la aceptación de los entregables, mientras que Controlar Calidad se enfoca en la corrección de los mismos.",
+                analysis: "Controlar Calidad es un proceso interno del equipo que verifica que los entregables cumplan con los estándares de calidad especificados. Validar el Alcance es un proceso externo que involucra al cliente o patrocinador para obtener la aceptación formal de esos entregables verificados. La calidad precede a la aceptación."
+            },
+            {
+                question: "En el contexto de la gestión de costos, ¿qué es la 'Reserva de Gestión'?",
+                options: [
+                    "Fondos asignados para cubrir riesgos identificados.",
+                    "El presupuesto total aprobado para el proyecto.",
+                    "Fondos para cubrir trabajo no planificado o riesgos 'desconocidos-desconocidos'.",
+                    "El costo estimado de las actividades individuales."
+                ],
+                answer: "Fondos para cubrir trabajo no planificado o riesgos 'desconocidos-desconocidos'.",
+                analysis: "La Reserva de Gestión es una cantidad de presupuesto retenida por la alta dirección (no por el director del proyecto) para hacer frente a imprevistos que están fuera del alcance del proyecto definido. A diferencia de las reservas de contingencia (para riesgos conocidos), su uso requiere una aprobación a nivel directivo."
+            },
+            {
+                question: "En un proyecto predictivo, ¿dónde se documenta la descripción narrativa del trabajo que se va a realizar?",
+                options: [
+                    "En el Acta de Constitución del Proyecto",
+                    "En el diccionario de la EDT",
+                    "En el Enunciado del Trabajo (SOW)",
+                    "En el Plan de Gestión de Riesgos"
+                ],
+                answer: "En el Enunciado del Trabajo (SOW)",
+                analysis: "El Enunciado del Trabajo (Statement of Work - SOW) proporciona una descripción detallada de los productos, servicios o resultados que se deben entregar. Es un insumo clave para la creación del Acta de Constitución del Proyecto y define el trabajo a un nivel más granular."
+            },
+            {
+                question: "La estimación por tres valores utiliza tres estimaciones: Optimista (O), Pesimista (P) y Más Probable (M). ¿Cómo se calcula la estimación PERT (distribución Beta)?",
+                options: [
+                    "$(O + P + M) / 3$",
+                    "$(O + 4M + P) / 6$",
+                    "$(O + M) / 2$",
+                    "$(P + M) / 2$"
+                ],
+                answer: "$(O + 4M + P) / 6$",
+                analysis: "La técnica PERT utiliza una distribución Beta para calcular una estimación ponderada. Da cuatro veces más peso a la estimación 'Más Probable' (M), lo que la hace menos susceptible a los valores extremos de las estimaciones Optimista (O) y Pesimista (P) en comparación con un promedio simple (distribución triangular)."
+            },
+            {
+                question: "¿Cuál de las siguientes NO es una de las 10 Áreas de Conocimiento de la Guía del PMBOK 6ª Edición?",
+                options: [
+                    "Gestión de los Interesados del Proyecto",
+                    "Gestión de la Satisfacción del Cliente",
+                    "Gestión de los Recursos del Proyecto",
+                    "Gestión de las Adquisiciones del Proyecto"
+                ],
+                answer: "Gestión de la Satisfacción del Cliente",
+                analysis: "Las 10 áreas de conocimiento son: Integración, Alcance, Cronograma, Costo, Calidad, Recursos, Comunicaciones, Riesgos, Adquisiciones e Interesados. La satisfacción del cliente es un objetivo clave y un resultado de una buena gestión de la calidad y los interesados, pero no es un área de conocimiento en sí misma."
+            },
+            {
+                question: "En metodologías ágiles, ¿qué es un 'Sprint Backlog'?",
+                options: [
+                    "La lista completa de todos los requisitos del producto.",
+                    "El conjunto de ítems del Product Backlog seleccionados para un Sprint, más el plan para entregarlos.",
+                    "Una reunión diaria de 15 minutos.",
+                    "El incremento de producto funcional entregado al final de un Sprint."
+                ],
+                answer: "El conjunto de ítems del Product Backlog seleccionados para un Sprint, más el plan para entregarlos.",
+                analysis: "El Sprint Backlog es un plan hecho por y para el equipo de desarrollo. Contiene las funcionalidades (ítems del Product Backlog) que el equipo se compromete a desarrollar durante el Sprint actual, así como las tareas necesarias para lograr el incremento del producto y alcanzar el objetivo del Sprint."
+            },
+            {
+                question: "¿Qué tipo de estructura organizacional otorga la mayor autoridad al director de proyecto?",
+                options: [
+                    "Funcional",
+                    "Matricial débil",
+                    "Matricial fuerte",
+                    "Orientada a proyectos (Proyectizada)"
+                ],
+                answer: "Orientada a proyectos (Proyectizada)",
+                analysis: "En una organización orientada a proyectos, los miembros del equipo suelen estar coubicados y reportan directamente al director del proyecto. El director de proyecto tiene un alto grado de independencia y autoridad sobre el proyecto y sus recursos, a diferencia de una organización funcional donde la autoridad reside en los gerentes de departamento."
+            },
+            {
+                question: "El concepto de 'Mejora Continua' o 'Kaizen' se asocia más estrechamente con la gestión de:",
+                options: [
+                    "El Costo",
+                    "El Cronograma",
+                    "La Calidad",
+                    "Los Riesgos"
+                ],
+                answer: "La Calidad",
+                analysis: "Kaizen es una filosofía japonesa que significa 'mejora continua'. Es un pilar fundamental en los sistemas de gestión de la calidad total (TQM) y Lean. Se enfoca en realizar pequeñas mejoras incrementales de forma constante en los procesos para mejorar la eficiencia y la calidad."
+            },
+            {
+                question: "Si el Valor Planificado (PV) es $1000, el Valor Ganado (EV) es $800 y el Costo Actual (AC) es $900, ¿cuál es la Variación del Costo (CV)?",
+                options: [
+                    "-$100",
+                    "$100",
+                    "-$200",
+                    "$200"
+                ],
+                answer: "-$100",
+                analysis: "La Variación del Costo (CV) se calcula como CV = EV - AC. En este caso, CV = $800 - $900 = -$100. Un valor negativo indica que el proyecto está por encima del presupuesto; está costando más de lo planificado para el trabajo realizado."
+            },
+            {
+                question: "En un diagrama de red, ¿qué tipo de dependencia es la más común?",
+                options: [
+                    "Final a Inicio (FS)",
+                    "Inicio a Inicio (SS)",
+                    "Final a Final (FF)",
+                    "Inicio a Final (SF)"
+                ],
+                answer: "Final a Inicio (FS)",
+                analysis: "La dependencia Final a Inicio (Finish-to-Start) es la más lógica y frecuente. Significa que una actividad sucesora no puede comenzar hasta que su actividad predecesora haya finalizado. Por ejemplo, no se puede pintar una pared (sucesora) hasta que se haya aplicado el yeso y esté seco (predecesora)."
+            },
+            {
+                question: "¿Cuál de estos documentos NO es una entrada para el proceso 'Desarrollar el Acta de Constitución'?",
+                options: [
+                    "Caso de Negocio",
+                    "Enunciado del Trabajo (SOW)",
+                    "Acuerdos",
+                    "Plan para la Dirección del Proyecto"
+                ],
+                answer: "Plan para la Dirección del Proyecto",
+                analysis: "El Acta de Constitución es el documento que inicia el proyecto. El Plan para la Dirección del Proyecto se desarrolla DESPUÉS de que el acta ha sido aprobada. Por lo tanto, el plan no puede ser una entrada para crear el acta; más bien, el acta es una entrada para desarrollar el plan."
+            },
+            {
+                question: "El proceso de formalizar la aceptación de los entregables completados del proyecto con el cliente o patrocinador se llama:",
+                options: [
+                    "Cerrar el Proyecto o Fase",
+                    "Validar el Alcance",
+                    "Controlar la Calidad",
+                    "Gestionar la Participación de los Interesados"
+                ],
+                answer: "Validar el Alcance",
+                analysis: "Validar el Alcance es el proceso clave donde se presentan los entregables al cliente para su revisión y aceptación formal. Es un punto de control crítico para asegurar que el proyecto está cumpliendo con las expectativas y para evitar problemas en el cierre final."
+            },
+            {
+                question: "¿Para qué sirve una 'Matriz de Trazabilidad de Requisitos'?",
+                options: [
+                    "Para estimar la duración de las actividades.",
+                    "Para vincular los requisitos con su origen y asegurar que se cumplan a lo largo del proyecto.",
+                    "Para identificar a los interesados del proyecto y sus niveles de influencia.",
+                    "Para documentar los riesgos y sus planes de respuesta."
+                ],
+                answer: "Para vincular los requisitos con su origen y asegurar que se cumplan a lo largo del proyecto.",
+                analysis: "Esta matriz es una herramienta poderosa que rastrea cada requisito desde su origen (ej. objetivo de negocio, solicitud del cliente) hasta los entregables que lo satisfacen. Ayuda a garantizar que cada requisito agregue valor y no se pierda nada durante el ciclo de vida del proyecto."
+            },
+            {
+                question: "Un proyecto está construyendo un puente. La necesidad de que los cimientos se construyan antes que la superestructura es un ejemplo de una dependencia:",
+                options: [
+                    "Discrecional",
+                    "Externa",
+                    "Obligatoria (Lógica dura)",
+                    "Opcional"
+                ],
+                answer: "Obligatoria (Lógica dura)",
+                analysis: "Las dependencias obligatorias o de 'lógica dura' son inherentes a la naturaleza del trabajo. Son físicamente inevitables. No se puede construir la superestructura de un puente sin tener primero los cimientos listos; es una restricción física del proceso constructivo."
+            },
+            {
+                question: "En la gestión de las comunicaciones, ¿qué componente del plan de gestión de las comunicaciones describe 'quién necesita qué información'?",
+                options: [
+                    "Frecuencia de la comunicación",
+                    "Análisis de requisitos de comunicación",
+                    "Métodos de comunicación",
+                    "Glosario de terminología común"
+                ],
+                answer: "Análisis de requisitos de comunicación",
+                analysis: "Este análisis determina las necesidades de información de los interesados del proyecto. Incluye identificar qué información necesita cada interesado, cuándo la necesita, en qué formato y por qué medio. Es la base para planificar una comunicación efectiva."
+            },
+            {
+                question: "¿Cuál es el objetivo principal de una reunión 'Kick-off' (de lanzamiento)?",
+                options: [
+                    "Cerrar formalmente el proyecto.",
+                    "Obtener la aprobación del presupuesto.",
+                    "Asegurar que todos los interesados clave estén alineados con los objetivos del proyecto y sus roles.",
+                    "Realizar una sesión de lluvia de ideas para identificar riesgos."
+                ],
+                answer: "Asegurar que todos los interesados clave estén alineados con los objetivos del proyecto y sus roles.",
+                analysis: "La reunión de lanzamiento marca el final de la planificación y el comienzo de la ejecución. Su propósito es comunicar los objetivos, el alcance y los planes del proyecto al equipo y a los interesados, establecer expectativas claras y generar un entendimiento común y compromiso para el éxito del proyecto."
+            },
+            {
+                question: "La 'PMO de Control' se caracteriza por:",
+                options: [
+                    "Asumir la dirección directa de los proyectos.",
+                    "Proporcionar plantillas y mejores prácticas a solicitud.",
+                    "Asegurar el cumplimiento de las metodologías y marcos de gobernanza.",
+                    "No tener ningún grado de control sobre los proyectos."
+                ],
+                answer: "Asegurar el cumplimiento de las metodologías y marcos de gobernanza.",
+                analysis: "Una PMO (Oficina de Dirección de Proyectos) de tipo 'Control' tiene un grado de control moderado. No dirige los proyectos, pero sí exige el cumplimiento de estándares, metodologías y plantillas específicas de la organización para garantizar la coherencia y el seguimiento."
+            },
+            {
+                question: "¿Qué es el 'Product Backlog' en Scrum?",
+                options: [
+                    "Una lista de tareas técnicas a realizar en el próximo Sprint.",
+                    "Una lista ordenada y emergente de todo lo que podría ser necesario en el producto.",
+                    "El plan detallado para la próxima iteración.",
+                    "Un documento que describe la arquitectura del sistema."
+                ],
+                answer: "Una lista ordenada y emergente de todo lo que podría ser necesario en el producto.",
+                analysis: "El Product Backlog es la única fuente de requisitos para cualquier cambio a realizarse en el producto. Es una lista dinámica y priorizada de características, funciones, requisitos, mejoras y correcciones que constituyen el trabajo a realizar en el futuro."
+            },
+            {
+                question: "Un diagrama que muestra la relación entre dos variables para determinar si están correlacionadas se llama:",
+                options: [
+                    "Histograma",
+                    "Diagrama de Dispersión",
+                    "Gráfico de Control",
+                    "Diagrama de Ishikawa"
+                ],
+                answer: "Diagrama de Dispersión",
+                analysis: "El diagrama de dispersión traza puntos de datos en un eje vertical y uno horizontal para ayudar a visualizar la relación entre dos variables. Se utiliza para identificar posibles correlaciones (positivas, negativas o nulas) entre ellas, lo que puede ser útil para el análisis de causa raíz."
+            },
+            {
+                question: "Si necesitas acortar el cronograma y decides añadir más recursos a las actividades de la ruta crítica, estás usando la técnica de:",
+                options: [
+                    "Fast Tracking",
+                    "Análisis Monte Carlo",
+                    "Nivelación de Recursos",
+                    "Crashing"
+                ],
+                answer: "Crashing",
+                analysis: "Crashing (o intensificación) es una técnica de compresión del cronograma en la que se analizan los costos y el cronograma para determinar cómo obtener la mayor compresión con el menor costo incremental. Esto a menudo implica agregar más recursos, como personal o equipo, a las actividades críticas."
+            },
+            {
+                question: "El proceso de utilizar el conocimiento existente y crear nuevo conocimiento para alcanzar los objetivos del proyecto se denomina:",
+                options: [
+                    "Gestionar las Comunicaciones",
+                    "Gestionar el Conocimiento del Proyecto",
+                    "Planificar la Gestión de Recursos",
+                    "Controlar la Calidad"
+                ],
+                answer: "Gestionar el Conocimiento del Proyecto",
+                analysis: "Este proceso se enfoca en asegurar que las lecciones aprendidas y el conocimiento adquirido durante el proyecto se capturen, compartan y utilicen para beneficiar al proyecto actual y a futuros proyectos de la organización. Fomenta una cultura de aprendizaje continuo."
+            },
+             {
+                question: "El concepto de 'Calidad es el grado en que un conjunto de características inherentes cumple con los requisitos' está alineado con la definición de:",
+                options: [
+                    "ISO 9001",
+                    "Kaizen",
+                    "Six Sigma",
+                    "TQM (Gestión de la Calidad Total)"
+                ],
+                answer: "ISO 9001",
+                analysis: "Esta es la definición formal de calidad según la norma ISO 9000. Enfatiza que la calidad no es sinónimo de lujo o alto grado, sino del cumplimiento de los requisitos especificados por el cliente y otros interesados. Un producto de bajo grado puede ser de alta calidad si cumple todos sus requisitos."
+            },
+            {
+                question: "Al analizar el costo de la calidad (CoQ), el dinero gastado en capacitación del personal, documentación de procesos y mantenimiento preventivo se clasifica como:",
+                options: [
+                    "Costo de Falla Interna",
+                    "Costo de Falla Externa",
+                    "Costo de Evaluación",
+                    "Costo de Prevención"
+                ],
+                answer: "Costo de Prevención",
+                analysis: "Los costos de prevención son los costos incurridos para evitar que ocurran defectos en primer lugar. Son una inversión proactiva en la calidad. Incluyen actividades como la planificación de la calidad, la capacitación del equipo y la revisión de requisitos para construir calidad en el proceso."
+            },
+            {
+                question: "¿Qué es un 'hito' (milestone) en un cronograma de proyecto?",
+                options: [
+                    "Una actividad de larga duración.",
+                    "Un paquete de trabajo completo.",
+                    "Un punto o evento significativo en el proyecto con duración cero.",
+                    "Una tarea que puede realizarse en cualquier momento."
+                ],
+                answer: "Un punto o evento significativo en el proyecto con duración cero.",
+                analysis: "Los hitos son marcadores importantes en el cronograma. No consumen tiempo ni recursos, sino que representan la finalización de una fase, un entregable clave o un evento importante. Son útiles para el seguimiento y la comunicación del progreso a alto nivel."
+            },
+            {
+                question: "La 'Línea Base del Costo' es la versión aprobada del presupuesto del proyecto distribuida en el tiempo. ¿Qué incluye esta línea base?",
+                options: [
+                    "Solo las estimaciones de costos de las actividades.",
+                    "Las estimaciones de costos más las reservas de gestión.",
+                    "Las estimaciones de costos más las reservas de contingencia.",
+                    "El presupuesto total incluyendo todas las reservas."
+                ],
+                answer: "Las estimaciones de costos más las reservas de contingencia.",
+                analysis: "La Línea Base del Costo (o Curva S) representa el gasto planificado a lo largo del tiempo. Se forma sumando las estimaciones de costos de los paquetes de trabajo y las reservas de contingencia (para riesgos conocidos). Las reservas de gestión (para riesgos desconocidos) no forman parte de la línea base, pero sí del presupuesto total del proyecto."
+            },
+            {
+                question: "En el contexto de la gestión ágil, ¿cuál es el propósito principal de la 'Reunión de Retrospectiva'?",
+                options: [
+                    "Planificar el trabajo para el próximo Sprint.",
+                    "Demostrar el incremento del producto a los interesados.",
+                    "Inspeccionar el Sprint recién terminado para identificar mejoras en el proceso y el trabajo en equipo.",
+                    "Sincronizar el trabajo diario del equipo de desarrollo."
+                ],
+                answer: "Inspeccionar el Sprint recién terminado para identificar mejoras en el proceso y el trabajo en equipo.",
+                analysis: "La retrospectiva es una reunión clave para la mejora continua en Scrum. Al final de cada Sprint, el equipo reflexiona sobre qué salió bien, qué se podría mejorar y qué se comprometerán a cambiar en el próximo Sprint. Es una oportunidad para 'inspeccionar y adaptar' su propia forma de trabajar."
+            }
+        ];
+        
+        // Audio elements for sound effects
+        const correctSound = new Audio('data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YV9vT19AAAAADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADg-');
+        const incorrectSound = new Audio('data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YV9vT19AAAAADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADg-');
+        const clickSound = new Audio('data:audio/wav;base64,UklGRl9vT19XQVZFZm10IBAAAAABAAEAQB8AAEAfAAABAAgAZGF0YV9vT19AAAAADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADgAIAAgADg-');
+
+        document.addEventListener('DOMContentLoaded', () => {
+
+            let currentQuestions = [];
+            let currentQuestionIndex = 0;
+            // Corregido: La variable 'score' se inicializa correctamente aquí.
+            let score = 0;
+
+            const startScreen = document.getElementById('start-screen');
+            const quizScreen = document.getElementById('quiz-screen');
+            const endScreen = document.getElementById('end-screen');
+            const startBtn = document.getElementById('start-btn');
+            const questionNumberElement = document.getElementById('question-number');
+            const scoreElement = document.getElementById('score');
+            const progressBar = document.getElementById('progress-bar');
+            const questionTextElement = document.getElementById('question-text');
+            const questionImageElement = document.getElementById('question-image');
+            const optionsContainer = document.getElementById('options-container');
+            const analysisPanel = document.getElementById('analysis-panel');
+            const analysisTextElement = document.getElementById('analysis-text');
+            const nextBtn = document.getElementById('next-btn');
+            const finalScoreElement = document.getElementById('final-score');
+            const endMessageElement = document.getElementById('end-message');
+            const restartBtn = document.getElementById('restart-btn');
+            
+            // Elementos para el cambio de tema
+            const themeToggleButton = document.getElementById('theme-toggle');
+            const sunIcon = document.getElementById('sun-icon');
+            const moonIcon = document.getElementById('moon-icon');
+
+            startBtn.addEventListener('click', startQuiz);
+            nextBtn.addEventListener('click', () => {
+                clickSound.play();
+                currentQuestionIndex++;
+                showQuestion();
+            });
+            restartBtn.addEventListener('click', startQuiz);
+            themeToggleButton.addEventListener('click', toggleTheme);
+            
+            // Función para inicializar el tema
+            function initializeTheme() {
+                if (localStorage.getItem('theme') === 'girly') {
+                    document.body.classList.add('girly-theme');
+                    sunIcon.classList.remove('hidden');
+                    moonIcon.classList.add('hidden');
+                } else {
+                    document.body.classList.remove('girly-theme');
+                    sunIcon.classList.add('hidden');
+                    moonIcon.classList.remove('hidden');
+                }
+            }
+
+            // Función para cambiar el tema
+            function toggleTheme() {
+                clickSound.play();
+                document.body.classList.toggle('girly-theme');
+                if (document.body.classList.contains('girly-theme')) {
+                    localStorage.setItem('theme', 'girly');
+                    sunIcon.classList.remove('hidden');
+                    moonIcon.classList.add('hidden');
+                } else {
+                    localStorage.setItem('theme', 'dark');
+                    sunIcon.classList.add('hidden');
+                    moonIcon.classList.remove('hidden');
+                }
+            }
+
+            function shuffle(array) {
+                for (let i = array.length - 1; i > 0; i--) {
+                    const j = Math.floor(Math.random() * (i + 1));
+                    [array[i], array[j]] = [array[j], array[i]];
+                }
+                return array;
+            }
+
+            function startQuiz() {
+                clickSound.play();
+                startScreen.classList.add('hidden');
+                quizScreen.classList.remove('hidden');
+                endScreen.classList.add('hidden');
+                
+                currentQuestions = shuffle([...questionBank]).slice(0, 20);
+                currentQuestionIndex = 0;
+                score = 0;
+                
+                scoreElement.innerText = score;
+                showQuestion();
+            }
+
+            function showQuestion() {
+                resetState();
+                if (currentQuestionIndex >= currentQuestions.length) {
+                    endQuiz();
+                    return;
+                }
+
+                const question = currentQuestions[currentQuestionIndex];
+                questionNumberElement.innerText = currentQuestionIndex + 1;
+                questionTextElement.innerText = question.question;
+
+                if (question.image) {
+                    questionImageElement.innerHTML = question.image;
+                    questionImageElement.classList.remove('hidden');
+                } else {
+                    questionImageElement.innerHTML = '';
+                    questionImageElement.classList.add('hidden');
+                }
+                
+                // Mezclar opciones para que la respuesta correcta no esté siempre en la misma posición
+                const shuffledOptions = shuffle([...question.options]);
+                shuffledOptions.forEach(option => {
+                    const button = document.createElement('button');
+                    button.innerText = option;
+                    button.classList.add('option-btn', 'p-4', 'rounded-lg', 'text-left', 'w-full');
+                    button.addEventListener('click', selectAnswer);
+                    optionsContainer.appendChild(button);
+                });
+                
+                updateProgressBar();
+                // Re-renderizar MathJax para las fórmulas
+                if (window.MathJax && window.MathJax.typeset) {
+                     window.MathJax.typeset();
+                }
+            }
+
+            function resetState() {
+                nextBtn.classList.add('hidden');
+                analysisPanel.classList.add('hidden');
+                while (optionsContainer.firstChild) {
+                    optionsContainer.removeChild(optionsContainer.firstChild);
+                }
+            }
+
+            function selectAnswer(e) {
+                const selectedBtn = e.target;
+                const isCorrect = selectedBtn.innerText === currentQuestions[currentQuestionIndex].answer;
+
+                if (isCorrect) {
+                    selectedBtn.classList.add('correct');
+                    score++;
+                    scoreElement.innerText = score;
+                    correctSound.play();
+                } else {
+                    selectedBtn.classList.add('incorrect');
+                    incorrectSound.play();
+                }
+
+                Array.from(optionsContainer.children).forEach(button => {
+                    if (button.innerText === currentQuestions[currentQuestionIndex].answer) {
+                        button.classList.add('correct');
+                    }
+                    button.disabled = true;
+                });
+
+                analysisTextElement.innerHTML = currentQuestions[currentQuestionIndex].analysis;
+                analysisPanel.classList.remove('hidden');
+                // Re-renderizar MathJax para el panel de análisis
+                if (window.MathJax && window.MathJax.typeset) {
+                     window.MathJax.typeset();
+                }
+                nextBtn.classList.remove('hidden');
+            }
+
+            function updateProgressBar() {
+                const progressPercentage = ((currentQuestionIndex) / 20) * 100;
+                progressBar.style.width = `${progressPercentage}%`;
+            }
+            
+            function endQuiz() {
+                updateProgressBar() // Asegurarse que la barra llegue al 100%
+                progressBar.style.width = '100%';
+                quizScreen.classList.add('hidden');
+                endScreen.classList.remove('hidden');
+                finalScoreElement.innerText = score;
+                
+                let message = '';
+                const percentage = (score / 20) * 100;
+                if (percentage >= 90) {
+                    message = "¡Excelente! Eres un experto en Gerencia de Proyectos.";
+                } else if (percentage >= 70) {
+                    message = "¡Muy bien! Tienes un sólido conocimiento del tema.";
+                } else if (percentage >= 50) {
+                    message = "¡Buen intento! Sigue estudiando para mejorar.";
+                } else {
+                    message = "Necesitas repasar un poco más. ¡No te rindas!";
+                }
+                endMessageElement.innerText = message;
+            }
+            
+            // Inicializar el tema al cargar la página
+            initializeTheme();
+        });
+    </script>
+</body>
+</html>
+
